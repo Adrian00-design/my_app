@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:my_app/configs/colors.dart';
+import 'package:my_app/controllers/watchescontroller.dart';
 
 class Products extends StatelessWidget {
   const Products({super.key});
 
-  final List watches = const [
+  final List<Map<String, String>> watches = const [
     {
       'brand': 'ROLEX',
       'model': 'Cosmograph Daytona',
@@ -45,6 +46,8 @@ class Products extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final WatchesController watchesController = Get.find<WatchesController>();
+
     return Scaffold(
       backgroundColor: surfaceIvory,
       appBar: AppBar(
@@ -76,10 +79,16 @@ class Products extends StatelessWidget {
                   ClipRRect(
                     borderRadius: BorderRadius.circular(10),
                     child: Image.asset(
-                      watch['image']!,
+                      watch['image'] ?? 'assets/images/ap_royal_oak.jpg',
                       width: 72,
                       height: 72,
                       fit: BoxFit.cover,
+                      errorBuilder: (context, error, stackTrace) =>
+                          const SizedBox(
+                        width: 72,
+                        height: 72,
+                        child: Icon(Icons.watch),
+                      ),
                     ),
                   ),
                   const SizedBox(width: 16),
@@ -88,7 +97,7 @@ class Products extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          watch['brand']!,
+                          watch['brand'] ?? '',
                           style: const TextStyle(
                             color: accentGold,
                             fontWeight: FontWeight.bold,
@@ -98,7 +107,7 @@ class Products extends StatelessWidget {
                         ),
                         const SizedBox(height: 2),
                         Text(
-                          watch['model']!,
+                          watch['model'] ?? 'Timepiece',
                           style: const TextStyle(
                             fontWeight: FontWeight.bold,
                             fontSize: 16,
@@ -107,15 +116,16 @@ class Products extends StatelessWidget {
                         ),
                         const SizedBox(height: 4),
                         Text(
-                          watch['spec']!,
-                          style: TextStyle(fontSize: 12, color: Colors.grey[600]),
+                          watch['spec'] ?? '',
+                          style:
+                              TextStyle(fontSize: 12, color: Colors.grey[600]),
                         ),
                         const SizedBox(height: 8),
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
                             Text(
-                              watch['price']!,
+                              watch['price'] ?? '',
                               style: const TextStyle(
                                 fontWeight: FontWeight.w700,
                                 fontSize: 14,
@@ -123,10 +133,18 @@ class Products extends StatelessWidget {
                               ),
                             ),
                             ElevatedButton(
-                              onPressed: () {
+                              onPressed: () async {
+                                await watchesController.reserveWatch({
+                                  'name': watch['model'] ?? 'Timepiece',
+                                  'watch': watch['model'] ?? 'Timepiece',
+                                  'brand': watch['brand'] ?? '',
+                                  'price': watch['price'] ?? '',
+                                  'image': watch['image'] ??
+                                      'assets/images/ap_royal_oak.jpg',
+                                });
                                 Get.snackbar(
                                   'Private Viewing Requested',
-                                  '${watch['brand']} ${watch['model']} reserved in your salon.',
+                                  '${watch['brand'] ?? ''} ${watch['model'] ?? 'Timepiece'} reserved in your salon.',
                                   backgroundColor: primarycolor,
                                   colorText: accentGold,
                                   snackPosition: SnackPosition.BOTTOM,

@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 import 'package:my_app/configs/colors.dart';
 import 'package:my_app/controllers/homecontroller.dart';
 import 'package:my_app/controllers/logincontroller.dart';
+import 'package:my_app/controllers/watchescontroller.dart';
 
 class Dashboard extends StatelessWidget {
   const Dashboard({super.key});
@@ -11,6 +12,7 @@ class Dashboard extends StatelessWidget {
   Widget build(BuildContext context) {
     final Homecontroller homeController = Get.find<Homecontroller>();
     final Logincontroller loginController = Get.put(Logincontroller());
+    final WatchesController watchesController = Get.find<WatchesController>();
 
     return Scaffold(
       backgroundColor: surfaceIvory,
@@ -40,7 +42,6 @@ class Dashboard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Concierge Greeting
             Obx(() {
               final user = loginController.username.value.isEmpty
                   ? 'Concierge'
@@ -60,8 +61,6 @@ class Dashboard extends StatelessWidget {
               style: TextStyle(fontSize: 14, color: Colors.grey[700]),
             ),
             const SizedBox(height: 20),
-
-            // Boutique KPI Grid
             GridView.count(
               crossAxisCount: 2,
               shrinkWrap: true,
@@ -70,31 +69,44 @@ class Dashboard extends StatelessWidget {
               mainAxisSpacing: 12,
               childAspectRatio: 1.4,
               children: [
-                _buildStatCard(
-                  title: 'Boutique Sales',
-                  value: 'KES 4.85M',
-                  icon: Icons.account_balance_wallet_outlined,
+                Obx(
+                  () => _buildStatCard(
+                    title: 'Boutique Sales',
+                    value: watchesController.formattedBoutiqueSales,
+                    icon: Icons.account_balance_wallet_outlined,
+                  ),
                 ),
-                _buildStatCard(
-                  title: 'Pieces Sold',
-                  value: '14',
-                  icon: Icons.watch,
+                Obx(
+                  () => _buildStatCard(
+                    title: 'Pieces Sold',
+                    value: '${watchesController.piecesSold}',
+                    icon: Icons.watch,
+                  ),
                 ),
-                _buildStatCard(
-                  title: 'Vault Stock',
-                  value: '26',
-                  icon: Icons.lock_outline,
+                Obx(
+                  () => GestureDetector(
+                    onTap: () {
+                      if (watchesController.isVaultEmpty) {
+                        watchesController.showVaultEmptyBanner();
+                      }
+                    },
+                    child: _buildStatCard(
+                      title: 'Vault Stock',
+                      value: '${watchesController.vaultStock}',
+                      icon: Icons.lock_outline,
+                    ),
+                  ),
                 ),
-                _buildStatCard(
-                  title: 'VIP Reservations',
-                  value: '4',
-                  icon: Icons.verified_outlined,
+                Obx(
+                  () => _buildStatCard(
+                    title: 'VIP Reservations',
+                    value: '${watchesController.acquisitions.length}',
+                    icon: Icons.verified_outlined,
+                  ),
                 ),
               ],
             ),
             const SizedBox(height: 24),
-
-            // Quick Actions
             const Text(
               'SALON SHORTCUTS',
               style: TextStyle(
@@ -141,8 +153,6 @@ class Dashboard extends StatelessWidget {
               ],
             ),
             const SizedBox(height: 24),
-
-            // Recent Acquisitions
             const Text(
               'RECENT ACQUISITIONS',
               style: TextStyle(
@@ -153,27 +163,31 @@ class Dashboard extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 10),
-           _buildOrderTile(
-              '#AUR-809',
-              'Royal Oak Chronograph 41mm',
-              'KES 1,450,000',
-              'Delivered',
-              'assets/images/ap_royal_oak.jpg',
-            ),
-            _buildOrderTile(
-              '#AUR-808',
-              'Submariner Date Oystersteel',
-              'KES 1,120,000',
-              'Authenticated',
-              'assets/images/daytona.jpg',
-            ),
-            _buildOrderTile(
-              '#AUR-807',
-              'Nautilus Moonphase Rose Gold',
-              'KES 2,280,000',
-              'Delivered',
-              'assets/images/patek.jpg',
-            ),
+            Obx(() {
+              final recentItems =
+                  watchesController.acquisitions.take(3).toList();
+              return Column(
+                children: recentItems.map((order) {
+                  final refId = (order['id'] ?? '').toString();
+                  final watchModel =
+                      (order['watch'] ?? order['name'] ?? 'Timepiece')
+                          .toString();
+                  final price = (order['price'] ?? '').toString();
+                  final status = (order['status'] ?? 'Reserved').toString();
+                  final imagePath =
+                      (order['image'] ?? 'assets/images/ap_royal_oak.jpg')
+                          .toString();
+
+                  return _buildOrderTile(
+                    refId,
+                    watchModel,
+                    price,
+                    status,
+                    imagePath,
+                  );
+                }).toList(),
+              );
+            }),
           ],
         ),
       ),
@@ -247,13 +261,18 @@ class Dashboard extends StatelessWidget {
             width: 48,
             height: 48,
             fit: BoxFit.cover,
+            errorBuilder: (_, __, ___) => const SizedBox(
+              width: 48,
+              height: 48,
+              child: Icon(Icons.watch),
+            ),
           ),
         ),
         title: Text(
           watchModel,
           style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14),
         ),
-        subtitle: Text('$refId  •  $price', style: const TextStyle(fontSize: 12)),
+        subtitle: Text('$refId • $price', style: const TextStyle(fontSize: 12)),
         trailing: Container(
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
           decoration: BoxDecoration(
@@ -274,4 +293,4 @@ class Dashboard extends StatelessWidget {
       ),
     );
   }
-  }
+}
