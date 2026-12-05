@@ -55,7 +55,7 @@ class Profiles extends StatelessWidget {
             }),
             const SizedBox(height: 4),
             const Text(
-              'AURELIA GENEVA • NAIROBI SALON',
+              'AURELIA HOROLOGY • NAIROBI SALON',
               style: TextStyle(
                 fontSize: 12,
                 letterSpacing: 1.4,
@@ -71,11 +71,11 @@ class Profiles extends StatelessWidget {
                 context: context,
                 icon: Icons.verified_outlined,
                 title: 'Swiss Authenticity Registry',
-                subtitle: 'GENEVA HALLMARK & PROVENANCE LEDGER',
+                subtitle: 'Adrian the watch dealer LEDGER',
                 lines: [
                   'Verified Timepieces in Vault: ${watchesController.vaultStock}',
                   'Recorded Salon Acquisitions: ${watchesController.acquisitions.length}',
-                  'Each reference includes serialized movement certification and Geneva origin seal.',
+                  'Each reference includes a certified serial number and origin seal.',
                 ],
               ),
             ),
